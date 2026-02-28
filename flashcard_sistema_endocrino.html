@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flashcard – Sistema Endocrino</title>
+  <style>
+    body{
+      margin:0;
+      font-family: Arial, sans-serif;
+      background:#0b1220;
+      color:#ffffff;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+    }
+    h1{margin-bottom:20px;}
+    .card-container{
+      perspective:1000px;
+      width:90%;
+      max-width:600px;
+    }
+    .card{
+      width:100%;
+      min-height:300px;
+      position:relative;
+      transform-style:preserve-3d;
+      transition:transform 0.6s;
+      cursor:pointer;
+    }
+    .card.flip{
+      transform:rotateY(180deg);
+    }
+    .face{
+      position:absolute;
+      width:100%;
+      height:100%;
+      backface-visibility:hidden;
+      background:#1c2b4a;
+      border-radius:15px;
+      padding:20px;
+      box-sizing:border-box;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:20px;
+    }
+    .back{
+      transform:rotateY(180deg);
+      background:#243866;
+    }
+    .controls{
+      margin-top:20px;
+      display:flex;
+      gap:10px;
+    }
+    button{
+      padding:10px 15px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:bold;
+      background:#4a7dff;
+      color:white;
+    }
+    button:disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Flashcard – Sistema Endocrino</h1>
+
+<div class="card-container">
+  <div class="card" id="card" onclick="flipCard()">
+    <div class="face front" id="question"></div>
+    <div class="face back" id="answer"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button onclick="prevCard()" id="prevBtn">Indietro</button>
+  <button onclick="nextCard()" id="nextBtn">Avanti</button>
+</div>
+
+<script>
+const cards = [
+  {q:"Cos’è il sistema endocrino?", a:"Il sistema endocrino è un gruppo di ghiandole. Queste ghiandole mettono gli ormoni direttamente nel sangue."},
+  {q:"Cosa sono gli ormoni?", a:"Gli ormoni sono messaggeri chimici prodotti dalle ghiandole endocrine. Servono a controllare molte attività del corpo, come la crescita."},
+  {q:"Cosa sono le cellule bersaglio?", a:"Sono cellule speciali che hanno dei recettori per gli ormoni. Un ormone agisce solo sulle sue cellule bersaglio."},
+  {q:"Differenza tra ghiandole endocrine ed esocrine?", a:"Le ghiandole esocrine mandano sostanze fuori o dentro altre parti del corpo. Le endocrine mandano le sostanze nel sangue."},
+  {q:"Qual è una ghiandola esocrina?", a:"La ghiandola salivare. Produce saliva e la manda nella bocca."},
+  {q:"Qual è una ghiandola endocrina?", a:"La tiroide. Produce ormoni e li manda direttamente nel sangue."},
+  {q:"Perché l’ipofisi è importante?", a:"È la regina delle ghiandole. Controlla il lavoro di molte altre ghiandole."},
+  {q:"Cosa fa la tiroide?", a:"Produce T3 e T4. Danno energia, controllano la temperatura e aiutano la crescita."},
+  {q:"A cosa servono insulina e glucagone?", a:"Controllano lo zucchero nel sangue. L'insulina lo abbassa, il glucagone lo alza."},
+  {q:"Sintomi del diabete?", a:"Troppo zucchero nel sangue. Molta sete, molta fame, urinare spesso."},
+  {q:"Cos’è la malattia di Addison?", a:"Malattia delle ghiandole surrenali. La persona si sente molto stanca e debole."},
+  {q:"Come elimina il corpo gli ormoni?", a:"Il fegato li distrugge quando non servono più. Poi vengono eliminati con le urine."}
+];
+
+let index = 0;
+
+function showCard(){
+  document.getElementById("question").innerText = cards[index].q;
+  document.getElementById("answer").innerText = cards[index].a;
+  document.getElementById("card").classList.remove("flip");
+  document.getElementById("prevBtn").disabled = index === 0;
+  document.getElementById("nextBtn").disabled = index === cards.length - 1;
+}
+
+function flipCard(){
+  document.getElementById("card").classList.toggle("flip");
+}
+
+function nextCard(){
+  if(index < cards.length - 1){
+    index++;
+    showCard();
+  }
+}
+
+function prevCard(){
+  if(index > 0){
+    index--;
+    showCard();
+  }
+}
+
+showCard();
+</script>
+
+</body>
+</html>

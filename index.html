@@ -3,137 +3,545 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Flashcard – Sistema Endocrino</title>
+  <title>Flashcard – Sistema Endocrino (con immagini)</title>
   <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1b33;
+      --card2:#0c162b;
+      --text:#e8eefc;
+      --muted:#b9c6e6;
+      --accent:#66a3ff;
+      --border:rgba(255,255,255,.10);
+      --shadow:0 12px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
     body{
       margin:0;
-      font-family: Arial, sans-serif;
-      background:#0b1220;
-      color:#ffffff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(102,163,255,.18), transparent 55%),
+        radial-gradient(900px 700px at 80% 30%, rgba(102,163,255,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      min-height:100svh;
       display:flex;
-      flex-direction:column;
       align-items:center;
       justify-content:center;
-      min-height:100vh;
+      padding:18px;
     }
-    h1{margin-bottom:20px;}
-    .card-container{
-      perspective:1000px;
-      width:90%;
-      max-width:600px;
+
+    .app{ width:min(980px, 100%); display:flex; flex-direction:column; gap:14px; }
+
+    header{
+      display:flex; gap:12px; align-items:flex-start; justify-content:space-between;
+      padding:6px 2px;
     }
-    .card{
-      width:100%;
-      min-height:300px;
-      position:relative;
-      transform-style:preserve-3d;
-      transition:transform 0.6s;
+    .title{ display:flex; flex-direction:column; gap:4px; }
+    h1{ margin:0; font-size:clamp(18px, 2.6vw, 26px); letter-spacing:.2px; }
+    .sub{ margin:0; color:var(--muted); font-size:14px; line-height:1.35; }
+
+    .top-actions{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+
+    button{
+      appearance:none;
+      border:1px solid rgba(102,163,255,.25);
+      background: rgba(102,163,255,.10);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
       cursor:pointer;
+      font-weight:700;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,.18);
+      user-select:none;
+      white-space:nowrap;
     }
-    .card.flip{
-      transform:rotateY(180deg);
+    button:hover{ background: rgba(102,163,255,.16); border-color: rgba(102,163,255,.42); }
+    button:active{ transform: translateY(1px); }
+    button:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; }
+
+    .ghost{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.16);
     }
+    .ghost:hover{
+      background: rgba(255,255,255,.10);
+      border-color: rgba(255,255,255,.26);
+    }
+
+    .meta{
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      padding:0 2px; flex-wrap:wrap;
+    }
+    .progress{ color:var(--muted); font-size:14px; }
+    .hint{
+      color:var(--muted); font-size:14px;
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      white-space:nowrap;
+    }
+
+    .stage{ display:grid; place-items:center; padding:8px 0 2px; }
+
+    .card-wrap{ width:min(820px, 100%); perspective:1200px; }
+
+    .card{
+      position:relative;
+      width:100%;
+      min-height: 380px;
+      border-radius: var(--radius);
+      transform-style: preserve-3d;
+      transition: transform .55s cubic-bezier(.2,.8,.2,1);
+      box-shadow: var(--shadow);
+      outline:none;
+    }
+    .card.is-flipped{ transform: rotateY(180deg); }
+
     .face{
       position:absolute;
-      width:100%;
-      height:100%;
+      inset:0;
       backface-visibility:hidden;
-      background:#1c2b4a;
-      border-radius:15px;
-      padding:20px;
-      box-sizing:border-box;
+      border-radius: var(--radius);
+      border:1px solid var(--border);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    }
+
+    .front{ background-color: var(--card); }
+    .back{ transform: rotateY(180deg); background-color: var(--card2); }
+
+    .face-head{
+      padding: 14px 16px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(102,163,255,.14);
+      border:1px solid rgba(102,163,255,.24);
+      color: var(--text);
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:.2px;
+    }
+    .flip-cta{ color: var(--muted); font-size:13px; text-align:right; }
+
+    .content{
+      padding: 16px;
+      display:grid;
+      grid-template-columns: 190px 1fr;
+      gap:14px;
+      align-items:start;
+      line-height:1.45;
+    }
+
+    .imgbox{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: 16px;
+      padding: 12px;
       display:flex;
       align-items:center;
       justify-content:center;
-      text-align:center;
-      font-size:20px;
+      min-height: 170px;
     }
-    .back{
-      transform:rotateY(180deg);
-      background:#243866;
+    .imgbox svg{
+      width: 150px;
+      height: 150px;
+      display:block;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,.25));
     }
-    .controls{
-      margin-top:20px;
-      display:flex;
-      gap:10px;
+
+    .textcol{ display:flex; flex-direction:column; gap:12px; }
+    .q{
+      font-size: clamp(18px, 2.4vw, 24px);
+      font-weight: 900;
+      margin:0;
     }
-    button{
-      padding:10px 15px;
-      border:none;
-      border-radius:8px;
-      cursor:pointer;
-      font-weight:bold;
-      background:#4a7dff;
-      color:white;
+    .a{
+      font-size: clamp(16px, 2.1vw, 19px);
+      margin:0;
+      color:#dde7ff;
     }
-    button:disabled{
-      opacity:0.5;
-      cursor:not-allowed;
+
+    .footer-actions{
+      display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+      padding: 10px 2px 0;
+    }
+
+    @media (max-width: 640px){
+      .card{ min-height: 520px; }
+      .content{ grid-template-columns: 1fr; }
+      .imgbox{ min-height: 150px; }
+      .imgbox svg{ width: 140px; height: 140px; }
+      .flip-cta{ display:none; }
     }
   </style>
 </head>
 <body>
+  <div class="app" role="application" aria-label="Flashcard sistema endocrino con immagini">
+    <header>
+      <div class="title">
+        <h1>Flashcard – Sistema Endocrino (con immagini)</h1>
+        <p class="sub">
+          Clicca sulla carta (o premi <span class="kbd">Spazio</span>) per girarla.
+          Usa <span class="kbd">←</span> / <span class="kbd">→</span> per cambiare domanda.
+        </p>
+      </div>
+      <div class="top-actions">
+        <button id="shuffleBtn" type="button" title="Mescola l'ordine delle carte">Mescola</button>
+        <button id="resetBtn" type="button" class="ghost" title="Torna all'ordine originale">Reset</button>
+      </div>
+    </header>
 
-<h1>Flashcard – Sistema Endocrino</h1>
+    <div class="meta">
+      <div class="progress" id="progressText">1 / 12</div>
+      <div class="hint">
+        <span class="kbd">Spazio</span> gira
+        <span class="kbd">←</span> indietro
+        <span class="kbd">→</span> avanti
+        <span class="kbd">Home</span> prima
+        <span class="kbd">End</span> ultima
+      </div>
+    </div>
 
-<div class="card-container">
-  <div class="card" id="card" onclick="flipCard()">
-    <div class="face front" id="question"></div>
-    <div class="face back" id="answer"></div>
+    <main class="stage">
+      <div class="card-wrap">
+        <div id="card" class="card" tabindex="0" aria-label="Flashcard (premi spazio per girare)">
+          <section class="face front" aria-label="Domanda">
+            <div class="face-head">
+              <div class="badge">DOMANDA</div>
+              <div class="flip-cta">Clicca per vedere la risposta ↺</div>
+            </div>
+            <div class="content">
+              <div class="imgbox" id="imgFront" aria-hidden="true"></div>
+              <div class="textcol">
+                <p class="q" id="questionText"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="face back" aria-label="Risposta">
+            <div class="face-head">
+              <div class="badge">RISPOSTA</div>
+              <div class="flip-cta">Clicca per tornare alla domanda ↺</div>
+            </div>
+            <div class="content">
+              <div class="imgbox" id="imgBack" aria-hidden="true"></div>
+              <div class="textcol">
+                <p class="a" id="answerText"></p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="footer-actions">
+      <button id="prevBtn" type="button" class="ghost" title="Carta precedente">← Indietro</button>
+      <button id="flipBtn" type="button" title="Gira la carta">Gira</button>
+      <button id="nextBtn" type="button" class="ghost" title="Carta successiva">Avanti →</button>
+    </div>
   </div>
-</div>
 
-<div class="controls">
-  <button onclick="prevCard()" id="prevBtn">Indietro</button>
-  <button onclick="nextCard()" id="nextBtn">Avanti</button>
-</div>
+  <script>
+    // ========= SVG (illustrazioni semplici offline) =========
+    // Nota: colori lasciati "neutri" con accento blu, per coerenza grafica.
+    const SVG = {
+      glands: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Ghiandole">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0" stop-color="rgba(102,163,255,.95)"/>
+              <stop offset="1" stop-color="rgba(102,163,255,.35)"/>
+            </linearGradient>
+          </defs>
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <circle cx="70" cy="80" r="26" fill="url(#g1)"/>
+          <circle cx="130" cy="78" r="20" fill="url(#g1)"/>
+          <circle cx="95" cy="128" r="30" fill="url(#g1)"/>
+          <path d="M58 104c12 12 24 14 37 6 12-7 24-6 36 4" fill="none" stroke="rgba(255,255,255,.20)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M54 64h24M118 58h20M78 140h34" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      `,
+      messenger: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Messaggeri chimici">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M55 110c18-40 62-58 102-40" fill="none" stroke="rgba(102,163,255,.85)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M145 60l10 24-26-4" fill="rgba(102,163,255,.75)"/>
+          <circle cx="70" cy="125" r="10" fill="rgba(255,255,255,.18)"/>
+          <circle cx="98" cy="105" r="12" fill="rgba(255,255,255,.18)"/>
+          <circle cx="124" cy="88" r="9" fill="rgba(255,255,255,.18)"/>
+          <path d="M60 145h80" stroke="rgba(255,255,255,.16)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      target: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Cellule bersaglio">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <circle cx="100" cy="100" r="60" fill="none" stroke="rgba(102,163,255,.55)" stroke-width="10"/>
+          <circle cx="100" cy="100" r="36" fill="none" stroke="rgba(102,163,255,.75)" stroke-width="10"/>
+          <circle cx="100" cy="100" r="14" fill="rgba(102,163,255,.85)"/>
+          <path d="M25 100h45M130 100h45M100 25v45M100 130v45" stroke="rgba(255,255,255,.18)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      endo_exo: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Endocrine ed esocrine">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M55 70h90" stroke="rgba(255,255,255,.20)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M60 110c20 0 20-30 40-30s20 30 40 30" fill="none" stroke="rgba(102,163,255,.85)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M60 110l20 20" stroke="rgba(255,255,255,.18)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M140 110l-20 20" stroke="rgba(255,255,255,.18)" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="55" cy="70" r="10" fill="rgba(102,163,255,.75)"/>
+          <circle cx="145" cy="70" r="10" fill="rgba(255,255,255,.18)"/>
+          <path d="M80 150h40" stroke="rgba(255,255,255,.16)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      saliva: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Ghiandola salivare">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M65 95c-10-22 10-42 32-36 20-18 50 6 38 30-6 18-22 32-44 32-12 0-22-6-26-26z"
+                fill="rgba(102,163,255,.65)"/>
+          <path d="M92 120c-10 8-14 16-14 24 0 14 10 24 22 24 14 0 24-12 22-26-1-8-8-16-20-22z"
+                fill="rgba(255,255,255,.16)"/>
+          <path d="M120 84c10 4 16 10 18 20" stroke="rgba(255,255,255,.20)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      thyroid: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Tiroide">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M78 70c-18 18-22 48-10 70 10 18 30 26 46 14 16 12 36 4 46-14 12-22 8-52-10-70-10 10-24 14-36 14s-26-4-36-14z"
+                fill="rgba(102,163,255,.75)"/>
+          <path d="M100 70v92" stroke="rgba(255,255,255,.18)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M64 112h72" stroke="rgba(255,255,255,.14)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      pituitary: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Ipofisi">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M70 60c-20 0-36 16-36 36s16 36 36 36c16 0 26-10 30-20 4 10 14 20 30 20 20 0 36-16 36-36s-16-36-36-36c-14 0-24 6-30 16-6-10-16-16-30-16z"
+                fill="rgba(102,163,255,.70)"/>
+          <circle cx="100" cy="110" r="12" fill="rgba(255,255,255,.18)"/>
+          <path d="M60 150h80" stroke="rgba(255,255,255,.14)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      energyT3T4: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Energia e temperatura">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M110 40l-60 78h44l-4 42 60-80h-44l4-40z"
+                fill="rgba(102,163,255,.80)"/>
+          <path d="M56 154h88" stroke="rgba(255,255,255,.14)" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="150" cy="52" r="10" fill="rgba(255,255,255,.18)"/>
+        </svg>
+      `,
+      pancreas: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Pancreas: insulina e glucagone">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M55 105c0-28 22-48 50-48 30 0 52 18 52 42 0 20-12 38-34 46-20 8-36 6-50-4-10-8-18-20-18-36z"
+                fill="rgba(102,163,255,.65)"/>
+          <path d="M70 140h60" stroke="rgba(255,255,255,.16)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M92 82h16M100 74v16" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M138 86h18" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      `,
+      diabetes: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Diabete: sintomi principali">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M100 50c18 22 34 40 34 62 0 20-16 36-34 36s-34-16-34-36c0-22 16-40 34-62z"
+                fill="rgba(102,163,255,.70)"/>
+          <circle cx="78" cy="150" r="10" fill="rgba(255,255,255,.16)"/>
+          <circle cx="122" cy="150" r="10" fill="rgba(255,255,255,.16)"/>
+          <path d="M60 92h24M116 92h24" stroke="rgba(255,255,255,.14)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      adrenal: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Ghiandole surrenali">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M64 70c16 0 28 12 28 26 0 12-8 24-22 28-10 2-22-2-28-10-8-10-6-44 22-44z"
+                fill="rgba(102,163,255,.70)"/>
+          <path d="M136 70c-16 0-28 12-28 26 0 12 8 24 22 28 10 2 22-2 28-10 8-10 6-44-22-44z"
+                fill="rgba(102,163,255,.70)"/>
+          <path d="M70 140h60" stroke="rgba(255,255,255,.14)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M100 128v34" stroke="rgba(255,255,255,.14)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+      liverKidney: `
+        <svg viewBox="0 0 200 200" role="img" aria-label="Fegato e urine">
+          <rect x="18" y="18" width="164" height="164" rx="26" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+          <path d="M60 92c0-20 18-34 44-34 26 0 48 12 48 32 0 18-14 28-30 32-16 4-30 2-38-4-14-10-24-10-24-26z"
+                fill="rgba(102,163,255,.65)"/>
+          <path d="M124 128c10 12 18 22 18 34 0 10-8 18-18 18s-18-8-18-18c0-12 8-22 18-34z"
+                fill="rgba(255,255,255,.16)"/>
+          <path d="M52 140h52" stroke="rgba(255,255,255,.14)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `
+    };
 
-<script>
-const cards = [
-  {q:"Cos’è il sistema endocrino?", a:"Il sistema endocrino è un gruppo di ghiandole. Queste ghiandole mettono gli ormoni direttamente nel sangue."},
-  {q:"Cosa sono gli ormoni?", a:"Gli ormoni sono messaggeri chimici prodotti dalle ghiandole endocrine. Servono a controllare molte attività del corpo, come la crescita."},
-  {q:"Cosa sono le cellule bersaglio?", a:"Sono cellule speciali che hanno dei recettori per gli ormoni. Un ormone agisce solo sulle sue cellule bersaglio."},
-  {q:"Differenza tra ghiandole endocrine ed esocrine?", a:"Le ghiandole esocrine mandano sostanze fuori o dentro altre parti del corpo. Le endocrine mandano le sostanze nel sangue."},
-  {q:"Qual è una ghiandola esocrina?", a:"La ghiandola salivare. Produce saliva e la manda nella bocca."},
-  {q:"Qual è una ghiandola endocrina?", a:"La tiroide. Produce ormoni e li manda direttamente nel sangue."},
-  {q:"Perché l’ipofisi è importante?", a:"È la regina delle ghiandole. Controlla il lavoro di molte altre ghiandole."},
-  {q:"Cosa fa la tiroide?", a:"Produce T3 e T4. Danno energia, controllano la temperatura e aiutano la crescita."},
-  {q:"A cosa servono insulina e glucagone?", a:"Controllano lo zucchero nel sangue. L'insulina lo abbassa, il glucagone lo alza."},
-  {q:"Sintomi del diabete?", a:"Troppo zucchero nel sangue. Molta sete, molta fame, urinare spesso."},
-  {q:"Cos’è la malattia di Addison?", a:"Malattia delle ghiandole surrenali. La persona si sente molto stanca e debole."},
-  {q:"Come elimina il corpo gli ormoni?", a:"Il fegato li distrugge quando non servono più. Poi vengono eliminati con le urine."}
-];
+    // ========= DATI (12 flashcard) =========
+    const originalCards = [
+      { img: SVG.glands, q: "Cos’è il sistema endocrino?",
+        a: "Il sistema endocrino è un gruppo di ghiandole. Queste ghiandole mettono gli ormoni direttamente nel sangue." },
 
-let index = 0;
+      { img: SVG.messenger, q: "Cosa sono gli ormoni?",
+        a: "Gli ormoni sono “messaggeri” chimici prodotti dalle ghiandole endocrine. Servono a controllare molte attività del corpo, come la crescita." },
 
-function showCard(){
-  document.getElementById("question").innerText = cards[index].q;
-  document.getElementById("answer").innerText = cards[index].a;
-  document.getElementById("card").classList.remove("flip");
-  document.getElementById("prevBtn").disabled = index === 0;
-  document.getElementById("nextBtn").disabled = index === cards.length - 1;
-}
+      { img: SVG.target, q: "Cosa sono le “cellule bersaglio”?",
+        a: "Sono cellule speciali che hanno dei recettori per gli ormoni. Un ormone agisce solo sulle sue cellule bersaglio e non su tutte le altre." },
 
-function flipCard(){
-  document.getElementById("card").classList.toggle("flip");
-}
+      { img: SVG.endo_exo, q: "Qual è la differenza tra ghiandole endocrine ed esocrine?",
+        a: "Le ghiandole esocrine mandano le sostanze fuori o dentro altre parti del corpo. Le ghiandole endocrine invece mandano le sostanze direttamente nel sangue." },
 
-function nextCard(){
-  if(index < cards.length - 1){
-    index++;
-    showCard();
-  }
-}
+      { img: SVG.saliva, q: "Qual è una ghiandola esocrina?",
+        a: "Una ghiandola esocrina è la ghiandola salivare. Questa ghiandola produce la saliva e la manda nella nostra bocca." },
 
-function prevCard(){
-  if(index > 0){
-    index--;
-    showCard();
-  }
-}
+      { img: SVG.thyroid, q: "Qual è una ghiandola endocrina?",
+        a: "Una ghiandola endocrina è la tiroide. Questa ghiandola produce ormoni e li manda direttamente nel sangue." },
 
-showCard();
-</script>
+      { img: SVG.pituitary, q: "Perché l’ipofisi è molto importante?",
+        a: "L'ipofisi è chiamata la “regina delle ghiandole”. È importante perché i suoi ormoni controllano il lavoro di molte altre ghiandole." },
 
+      { img: SVG.energyT3T4, q: "Cosa fa la tiroide?",
+        a: "La tiroide si trova nel collo e produce gli ormoni T3 e T4. Questi ormoni danno energia al corpo, controllano la temperatura e aiutano la crescita." },
+
+      { img: SVG.pancreas, q: "A cosa servono l'insulina e il glucagone?",
+        a: "Sono ormoni prodotti dal pancreas per controllare lo zucchero nel sangue. Gli ormoni sono due: insulina e glucagone. L'insulina abbassa lo zucchero, mentre il glucagone lo alza." },
+
+      { img: SVG.diabetes, q: "Quali sono i sintomi del diabete?",
+        a: "Chi ha il diabete ha troppo zucchero nel sangue. I sintomi principali sono: avere molta sete, avere molta fame e urinare molto spesso." },
+
+      { img: SVG.adrenal, q: "Cos’è la malattia di Addison?",
+        a: "È una malattia delle ghiandole surrenali. Le ghiandole sono danneggiate e non producono abbastanza ormoni; per questo la persona si sente molto stanca e debole." },
+
+      { img: SVG.liverKidney, q: "Come elimina il corpo gli ormoni?",
+        a: "Il fegato distrugge gli ormoni quando non servono più. Poi, il corpo li elimina definitivamente attraverso le urine." }
+    ];
+
+    // ========= STATO =========
+    let cards = originalCards.map(c => ({...c}));
+    let index = 0;
+    let flipped = false;
+
+    // ========= ELEMENTI UI =========
+    const cardEl = document.getElementById('card');
+    const questionText = document.getElementById('questionText');
+    const answerText = document.getElementById('answerText');
+    const progressText = document.getElementById('progressText');
+    const imgFront = document.getElementById('imgFront');
+    const imgBack  = document.getElementById('imgBack');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const flipBtn = document.getElementById('flipBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function render(){
+      const c = cards[index];
+      questionText.textContent = c.q;
+      answerText.textContent = c.a;
+
+      // Immagine associata alla card (stessa su fronte/retro)
+      imgFront.innerHTML = c.img;
+      imgBack.innerHTML  = c.img;
+
+      progressText.textContent = `${index + 1} / ${cards.length}`;
+      cardEl.classList.toggle('is-flipped', flipped);
+
+      prevBtn.disabled = (index === 0);
+      nextBtn.disabled = (index === cards.length - 1);
+
+      cardEl.setAttribute("aria-label", flipped
+        ? "Risposta (premi spazio per tornare alla domanda)"
+        : "Domanda (premi spazio per vedere la risposta)"
+      );
+      flipBtn.textContent = flipped ? "Torna" : "Gira";
+    }
+
+    function setFlipped(value){ flipped = value; render(); }
+    function flip(){ setFlipped(!flipped); }
+
+    function go(delta){
+      const next = index + delta;
+      if(next < 0 || next >= cards.length) return;
+      index = next;
+      flipped = false;
+      render();
+    }
+
+    function goTo(pos){
+      if(pos < 0 || pos >= cards.length) return;
+      index = pos;
+      flipped = false;
+      render();
+    }
+
+    function shuffleArray(arr){
+      const a = arr.slice();
+      for(let i = a.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ========= EVENTI =========
+    cardEl.addEventListener('click', () => flip());
+    flipBtn.addEventListener('click', () => flip());
+    prevBtn.addEventListener('click', () => go(-1));
+    nextBtn.addEventListener('click', () => go(1));
+
+    shuffleBtn.addEventListener('click', () => {
+      const current = cards[index];
+      cards = shuffleArray(cards);
+      index = Math.max(0, cards.findIndex(c => c.q === current.q && c.a === current.a));
+      if(index === -1) index = 0;
+      flipped = false;
+      render();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      cards = originalCards.map(c => ({...c}));
+      index = 0;
+      flipped = false;
+      render();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if(k === " " || k === "Spacebar"){
+        e.preventDefault();
+        flip();
+      } else if(k === "ArrowRight"){
+        go(1);
+      } else if(k === "ArrowLeft"){
+        go(-1);
+      } else if(k === "Home"){
+        goTo(0);
+      } else if(k === "End"){
+        goTo(cards.length - 1);
+      }
+    });
+
+    // Init
+    render();
+  </script>
 </body>
 </html>
